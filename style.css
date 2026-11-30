@@ -520,3 +520,18 @@ body, body * { font-style: normal !important; }
   .soon { top: calc(262 / 560 * 100%); }
   .f-sprig-a { --x: 50; --y: 350; --w: 200; --r: 0; }
 }
+
+/* phone, round 63 (Ana): page 1 is a whole screen again (page 2 does not show under it), its trees still stand a little
+   inside page 2; the words sit in the upper part, the photo is bigger. Scrolling snaps to each page like a magnet. */
+@media (max-width: 720px) {
+  html { scroll-snap-type: y mandatory; }
+  #home { min-height: 100vh; min-height: 100svh; padding: 34px 0 0; align-items: end; }
+  .stage--home { --SH: 560; }
+  .p1-c .p-cityhall { --x: 16; --y: 166; --w: 268; }
+  .p1-c .t-big { --x: -76; --y: 120; --w: 165; }
+  .p1-c .t-pocket { --x: 220; --y: 306; --w: 80; }
+  .stage--home .info { top: calc(34px - .65 * var(--gap) + 21 / 560 * 100%); }
+}
+
+/* round 63 (Ana): the same strong magnet on the laptop: the sheet always settles on a whole page */
+html { scroll-snap-type: y mandatory; }

@@ -535,3 +535,12 @@ body, body * { font-style: normal !important; }
 
 /* round 63 (Ana): the same strong magnet on the laptop: the sheet always settles on a whole page */
 html { scroll-snap-type: y mandatory; }
+
+/* round 64 (Ana): on a phone the browser's bars hide while scrolling and the screen grows; pages measured with the
+   small screen then let the next page show underneath. Each page now follows the screen as it is (dvh), so exactly one
+   page fills it, and a flick always stops at the very next page. */
+.page, #welcome { scroll-snap-stop: always; }
+@media (max-width: 720px) {
+  .page, #home, #welcome { min-height: 100vh; min-height: 100dvh; }
+  .stage--home, .stage--details { --gap: calc(100dvh - min(94vw, calc(88svh * 300 / 560)) * 560 / 300); }
+}

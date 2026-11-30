@@ -511,3 +511,12 @@ body, body * { font-style: normal !important; }
   .soon { top: calc(226 / 560 * 100%); }
   .f-sprig-a { --x: 45; --y: 318; --w: 210; --r: 0; }
 }
+
+/* phone, round 62 (Ana): the opening screen covers the whole screen even when the browser bars hide (page 1 never peeks in),
+   its bouquet and names sit a little lower; on page 3 everything starts lower, clear of the mountains. */
+@media (max-width: 720px) {
+  #welcome { min-height: 100vh; min-height: 100lvh; padding: 12vh 0 3vh; }
+  .p-canyon  { --x: 18; --y: 44; --w: 264; }
+  .soon { top: calc(262 / 560 * 100%); }
+  .f-sprig-a { --x: 50; --y: 350; --w: 200; --r: 0; }
+}

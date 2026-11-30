@@ -157,7 +157,7 @@
   function glideTo(y) {
     var from = scrollY, dist = y - from, t0 = null, id = ++gliding;
     root.style.scrollSnapType = "none";   // the magnet rests while a link or key glides the sheet
-    var dur = reduced ? 1 : Math.min(4200, 1600 + Math.abs(dist) * 2.2);   // slow, like unrolling by hand
+    var dur = reduced ? 1 : Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
     function step(ts) {
       if (id !== gliding) return;
       if (t0 === null) t0 = ts;
@@ -251,7 +251,7 @@
   add("M538.2 902.6 L534.4 899.1 L528.9 894.4 L523.3 889.9 L517.8 885.5 L512.2 881.3 L506.7 876.9 L501.1 872.5 L495.6 867.5 L490.0 862.2 L484.4 856.7 L478.9 851.1 L473.7 845.6 L468.9 840.0 L464.5 834.4 L460.3 828.9 L456.2 823.3 L452.5 817.8 L449.2 812.2 L446.2 806.7 L443.2 801.1 L440.1 795.6 L437.2 790.0 L433.6 784.4 L429.1 778.9 L424.7 773.3 L421.3 767.8 L418.5 762.2 L415.5 756.7 L412.3 751.1 L409.2 745.6 L406.9 740.0 L405.0 734.4 L402.7 728.9 L399.7 723.3 L395.4 717.8 L390.0 712.2 L384.5 706.7 L379.6 701.1 L375.4 695.6 L372.6 690.0 L370.9 684.4 L369.1 678.9 L366.7 673.3 L363.7 667.8 L361.3 662.2 L360.1 656.7 L359.1 651.1 L357.6 645.6 L356.2 640.0 L355.0 634.4 L353.8 628.9 L352.3 623.3 L351.0 618.0 L350.4 615.1", 18);
   // STEMS-END
 
-  var NS = "http://www.w3.org/2000/svg", SPEED = 150, end = 0, segs = [];   // SPEED: frame units sewn per second
+  var NS = "http://www.w3.org/2000/svg", SPEED = 340, end = 0, segs = [];   // SPEED: frame units sewn per second
   strokes.forEach(function (s) {
     var p = document.createElementNS(NS, "path"); p.setAttribute("d", s[0]); p.setAttribute("stroke-width", s[1]); rp.appendChild(p);
     var len = p.getTotalLength(), o = p.getPointAtLength(0), a = 0, best = 60;
@@ -267,7 +267,7 @@
     end = Math.max(end, a + len);
   });
   if (needle) needle.style.display = "none";   // several stems grow at once, so no single needle
-  full.style.opacity = 0; full.style.transition = "opacity 1.4s ease-in-out";
+  full.style.opacity = 0; full.style.transition = "opacity .8s ease-in-out";
   var t0 = null;
   function frame(ts) {
     if (t0 === null) t0 = ts;

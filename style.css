@@ -486,3 +486,28 @@ body, body * { font-style: normal !important; }
   .p-dancing { --x: 150; --y: 250; --w: 142; }
   .p2-flower { --x: 92; --y: 234; --w: 84; }
 }
+
+/* round 61 (Ana): everything moves quicker */
+.piece { transition-duration: .9s; }
+
+/* phone, round 61 (Ana):
+   page 1 is only as tall as what is on it, so its words come right after the opening screen, and they are bigger;
+   page 2: the dancing photo is cut at the waist and shown wider;
+   page 3: photo, words, countdown, and the embroidered flowers below the countdown. */
+@media (max-width: 720px) {
+  #home { min-height: 0; padding: 58px 0 0; }
+  .stage--home { --SH: 486; }
+  .stage--home, :root[lang="ru"] .stage--home { --t1: 7cqw; } :root[lang="ru"] .stage--home { --t1: 5.9cqw; }
+  .stage--home .info { top: calc(4 / 486 * 100%); }
+  .p1-c .p-cityhall { --x: 34; --y: 138; --w: 232; }
+  .p1-c .t-big { --x: -66; --y: 104; --w: 150; }
+  .p1-c .t-pocket { --x: 226; --y: 248; --w: 74; }
+
+  .p-dancing img { aspect-ratio: 570 / 884; object-fit: cover; object-position: top; }
+  .p-dancing { --x: 104; --y: 262; --w: 186; }
+  .p2-flower { --x: 46; --y: 246; --w: 84; }
+
+  .p-canyon  { --x: 18; --y: 8; --w: 264; }
+  .soon { top: calc(226 / 560 * 100%); }
+  .f-sprig-a { --x: 45; --y: 318; --w: 210; --r: 0; }
+}

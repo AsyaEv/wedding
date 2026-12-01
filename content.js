@@ -6,6 +6,7 @@
 window.SITE = {
   names: { first: "Asya", joiner: "&", second: "Federico" },
   venue: "La Corte e il Sogno",
+  venueLink: "https://www.acquaroli.it/location-matrimoni/la-corte-e-il-sogno",   // the venue name opens this page (looks like plain text); "" for no link
   page1Layout: "c",                 // first-page designs: "a", "b" or "c" (a without the bridge photo)
   page1Align: "center",   // design "a" only: "center" or "right" (words aligned by their right side)
 
@@ -16,7 +17,7 @@ window.SITE = {
     { code: "en", label: "English" },
     { code: "it", label: "Italiano" }
   ],
-  defaultLanguage: "en",            // used when a visitor scrolls on without choosing
+  defaultLanguage: "en",            // used when a visitor scrolls on without choosing (phones always start in it)
 
   countdownTo: "2027-06-13T00:00:00+02:00",   // the wedding day, Italian time (add the hour when you know it)
 
@@ -66,8 +67,8 @@ window.SITE = {
       street: "Via Donatelli 5, Trescore Balneario",
       paragraphs: [
         "Non vediamo l'ora di ritrovarci tutti insieme in Italia il prossimo giugno!",
-        "Stiamo ancora definendo i dettagli della celebrazione e nei prossimi mesi aggiungeremo qui tutte le informazioni.",
-        "Ci piacerebbe farvi scoprire un po' della nostra Bergamo, quindi stiamo pensando di organizzare qualche gita e qualche occasione per ritrovarci nei giorni prima del 13 giugno. Vi racconteremo presto cosa abbiamo in mente!",
+        "Un po' alla volta troverete qui tutte le informazioni sulla giornata e sulla festa.",
+        "Ci piacerebbe approfittare dell'occasione per farvi conoscere un po' della nostra Bergamo e trascorrere qualche giorno insieme. Stiamo pensando di organizzare qualche gita e altri momenti da condividere nei giorni che precedono il matrimonio. Vi racconteremo presto cosa abbiamo in mente!",
         "Nel frattempo, se state già organizzando il viaggio e avete domande su come arrivare, dove alloggiare o cosa visitare, scriveteci pure."
       ],
       countdownTitle: "Ci vediamo a Bergamo!",

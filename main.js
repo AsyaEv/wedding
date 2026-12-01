@@ -9,7 +9,7 @@
   if (params.has("yarn")) fx.crochetNames = params.get("yarn") !== "0";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("js");
-  var phone = window.matchMedia("(max-width: 720px)").matches;   // phones open without the language gate (Ana, round 66)
+  var phone = window.matchMedia("(max-width: 720px)").matches;   // phones get the smaller embroidery copies
 
   /* ---------- fill in the text from content.js ---------- */
   function set(field, html) {
@@ -29,6 +29,23 @@
   // design A text alignment: content.js → page1Align "center" | "right", or ?align=right to preview
   if ((params.get("align") || S.page1Align || "center").toLowerCase() === "right") document.querySelector(".stage--home").classList.add("p1-right");
 
+  /* ---------- countdown (page 3): only the days left, counted by the calendar in Italy ---------- */
+  var lang = S.defaultLanguage || "en";
+  function tick() {
+    var cEl = document.getElementById("count"), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(S.countdownTo || "");
+    if (!cEl) return;
+    if (!m) { cEl.style.display = "none"; return; }
+    var today;   // today's date in Italy, whatever the visitor's own time zone
+    try { today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { today = new Date(Date.now() + 3600e3).toISOString().slice(0, 10); }
+    var t = today.split("-").map(Number);
+    var days = Math.max(0, Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(t[0], t[1] - 1, t[2])) / 864e5));
+    var words = ((S.text || {})[lang] || {}).days || {}, form = "other";
+    try { form = new Intl.PluralRules(lang).select(days); } catch (e) { form = days === 1 ? "one" : "other"; }
+    cEl.querySelector('[data-c="d"]').textContent = days;
+    cEl.querySelector('[data-u="d"]').textContent = words[form] || words.other || "";
+  }
+
   /* ---------- languages: one set of words per language (content.js → text) ---------- */
   var langs = S.languages || [], texts = S.text || {};
   function setLang(code, remember) {
@@ -38,7 +55,7 @@
     set("date", T.date); set("place", T.place); set("street", S.mapsLink && T.street ? '<a class="venue-link" href="' + S.mapsLink + '" target="_blank" rel="noopener">' + T.street + "</a>" : T.street); set("tagline", T.tagline); set("weekday", T.weekday);
     set("paragraphs", (T.paragraphs || []).map(function (t) { return "<p>" + t + "</p>"; }).join(""));
     set("soon", T.countdownTitle);
-    document.querySelectorAll("[data-u]").forEach(function (el) { el.textContent = (T.units || [])[+el.getAttribute("data-u")] || ""; });
+    lang = code; tick();
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === code); });
     if (remember) { try { localStorage.setItem("lang", code); } catch (e) {} }
     alignInfo(); fitLetter(); if (document.fonts && document.fonts.load) document.fonts.ready.then(function () { alignInfo(); fitLetter(); });
@@ -127,32 +144,27 @@
   var savedLang = null;
   try { savedLang = localStorage.getItem("lang"); } catch (e) {}
   var browserLang = (navigator.language || "").slice(0, 2).toLowerCase();
-  // a phone always opens in English (content.js → defaultLanguage); a language chosen there lasts for that visit only (Ana)
-  setLang(params.get("lang") || (phone ? S.defaultLanguage : savedLang || (texts[browserLang] ? browserLang : S.defaultLanguage)));
-
-  /* ---------- countdown to the wedding day (page 3) ---------- */
-  var cEl = document.getElementById("count"), cTo = Date.parse(S.countdownTo || "");
-  if (cEl && !isNaN(cTo)) {
-    var tick = function () {
-      var left = Math.max(0, Math.floor((cTo - Date.now()) / 1000));
-      var v = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 };
-      Object.keys(v).forEach(function (k) { cEl.querySelector('[data-c="' + k + '"]').textContent = v[k]; });
-    };
-    tick(); setInterval(tick, 1000);
-  } else if (cEl) cEl.style.display = "none";
-
+  // first visit: ?lang= in the link, else the language chosen on an earlier visit, else the browser's language, else English
+  // (the same on laptops and phones; a choice is remembered for later visits)
+  setLang(params.get("lang") || (texts[savedLang] ? savedLang : null) || (texts[browserLang] ? browserLang : S.defaultLanguage));
+  setInterval(tick, 60000);   // the number of days changes at midnight in Italy
   /* ---------- reveal pieces when a page comes into view ---------- */
   var pages = [].slice.call(document.querySelectorAll(".page"));
   var dots = [].slice.call(document.querySelectorAll(".dots a"));
+  // all four sheets, the welcome page included (it is hidden with ?enter=1)
+  function sheets() { return [].slice.call(document.querySelectorAll("#welcome, .page")).filter(function (p) { return p.offsetHeight; }); }
+  // the dot of the page that fills most of the screen
+  function syncDots() {
+    var best = null, most = -1;
+    sheets().forEach(function (p) { var r = p.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (v > most) { most = v; best = p; } });
+    dots.forEach(function (d) { d.classList.toggle("active", !!best && d.getAttribute("href") === "#" + best.id); });
+  }
+  addEventListener("scroll", syncDots, { passive: true }); addEventListener("resize", syncDots);
   var started = false;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       var st = e.target.querySelector(".stage");
       if (e.isIntersecting && started && st) st.classList.add("in");
-      if (e.intersectionRatio > 0.5) {
-        var i = pages.indexOf(e.target);
-        dots.forEach(function (d, k) { d.classList.toggle("active", k === i); });
-      }
     });
   }, { threshold: [0.25, 0.5] });
   pages.forEach(function (p) { io.observe(p); });
@@ -171,36 +183,60 @@
      The pages are one long embroidered cloth; links and arrow keys glide along it slowly. */
   var gliding = 0;
   function topOf(el) { return el.getBoundingClientRect().top + scrollY; }   // page 0 sits above <main>, so offsetTop is not enough
-  function glideTo(y) {
+  var gliding_now = false;
+  // soft = a short settling glide (eases out only); otherwise an unhurried glide for links, dots and keys
+  function glideTo(y, soft, done) {
     var from = scrollY, dist = y - from, t0 = null, id = ++gliding;
-    root.style.scrollSnapType = "none";   // the magnet rests while a link or key glides the sheet
-    var dur = reduced ? 1 : Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
+    var dur = reduced ? 1 : soft || Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
+    gliding_now = true;
+    function stop() { gliding_now = false; if (done) done(); }
     function step(ts) {
-      if (id !== gliding) return;
+      if (id !== gliding) { stop(); settleSoon(); return; }   // a hand took over; it may still come to rest near a page
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur);
-      var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      var e = soft ? 1 - Math.pow(1 - k, 3) : k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       scrollTo(0, from + dist * e);
-      if (k < 1) requestAnimationFrame(step); else root.style.scrollSnapType = "";
+      if (k < 1) requestAnimationFrame(step); else stop();
     }
     requestAnimationFrame(step);
   }
-  ["wheel", "touchstart", "mousedown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; root.style.scrollSnapType = ""; }, { passive: true }); });
+  // any hand on the wheel, trackpad, screen or keys stops a glide at once
+  var touching = false;
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; root.style.scrollSnapType = ""; }, { passive: true }); });
+  addEventListener("touchstart", function () { touching = true; }, { passive: true });
+  addEventListener("touchend", function () { touching = false; settleSoon(); }, { passive: true });
+  addEventListener("touchcancel", function () { touching = false; }, { passive: true });
+
+  /* ---------- a soft magnet (Ana, round 69) ----------
+     Scrolling is free: one can stop between two pages, or run through several in one gesture. Only when the sheet comes to
+     rest close to a page (within 12% of the screen height) does it glide, briefly and gently, onto that page. */
+  var NEAR = 0.12, settleTimer = 0, autoGlide = false;
+  function settleSoon() { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 160); }
+  function settle() {
+    if (touching || autoGlide || reduced) return;
+    var best = null, d = 1e9;
+    sheets().forEach(function (p) { var q = restOf(p) - scrollY; if (Math.abs(q) < Math.abs(d)) { d = q; best = p; } });
+    if (!best || Math.abs(d) < 2 || Math.abs(d) > innerHeight * NEAR) return;
+    autoGlide = true;
+    glideTo(scrollY + d, Math.min(520, 280 + Math.abs(d) * 1.6), function () { autoGlide = false; });
+  }
+  addEventListener("scroll", function () { if (!autoGlide && !gliding_now) settleSoon(); }, { passive: true });
   function current() {
     var best = 0, d = 1e9;
-    pages.forEach(function (p, i) { var q = Math.abs(p.getBoundingClientRect().top); if (q < d) { d = q; best = i; } });
+    sheets().forEach(function (p, i) { var q = Math.abs(p.getBoundingClientRect().top); if (q < d) { d = q; best = i; } });
     return best;
   }
-  function goPage(i) { i = Math.max(0, Math.min(pages.length - 1, i)); glideTo(topOf(pages[i])); }
+  function restOf(p) { return Math.max(0, Math.min(topOf(p), document.documentElement.scrollHeight - innerHeight)); }
+  function goPage(i) { var all = sheets(); i = Math.max(0, Math.min(all.length - 1, i)); glideTo(restOf(all[i])); }
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       var t = document.getElementById(a.getAttribute("href").slice(1));
-      if (t) { e.preventDefault(); glideTo(topOf(t)); }
+      if (t) { e.preventDefault(); glideTo(restOf(t)); }
     });
   });
 
   /* ---------- day (cream) / night (navy) ----------
-     Follows the visitor's clock (7:00-19:00 = day); the sun/moon button switches it. */
+     Navy for everyone, unless the visitor chose cream with the sun/moon button before (remembered). */
   var themeBtn = document.querySelector(".theme-toggle");
   function setTheme(t) {
     root.setAttribute("data-theme", t);
@@ -215,8 +251,7 @@
   }
   var saved = null;
   try { saved = localStorage.getItem("theme"); } catch (e) {}
-  var hr = new Date().getHours();
-  setTheme(params.get("theme") || saved || (hr >= 7 && hr < 19 ? "day" : "night"));
+  setTheme(params.get("theme") || (saved === "day" ? "day" : "night"));
   if (themeBtn) themeBtn.addEventListener("click", function () {
     var t = root.getAttribute("data-theme") === "day" ? "night" : "day";
     setTheme(t);
@@ -230,30 +265,28 @@
   });
 
   /* ---------- page 0: the opening screen ----------
-     It is shown alone, with the page behind it held still. The words are there
+     It is the top of the sheet; one may scroll on without choosing. The words are there
      from the start; the stems of the bouquet are sewn first, then its leaves and flowers appear. Choosing a language glides
      down to page 1; page 0 stays above it, so scrolling up shows it again. (?enter=1 skips it, for previews.) */
   function enter() {
     var home = document.getElementById("home");
     root.classList.remove("gate"); root.classList.add("entered");
     start();
-    if (home) glideTo(topOf(home));
+    if (home) glideTo(restOf(home));
   }
   if (params.get("enter") === "1" || !document.getElementById("welcome")) { root.classList.add("entered", "skip0"); start(); }
   else {
     try { history.scrollRestoration = "manual"; } catch (e) {}
     scrollTo(0, 0);
-    if (!phone) root.classList.add("gate");
-    else {
-      // phone: no need to choose a language; scrolling down simply enters the site in English
-      var homeEl = document.getElementById("home");
-      var checkIn = function () {
-        if (root.classList.contains("entered")) return removeEventListener("scroll", checkIn);
-        if (homeEl.getBoundingClientRect().top < innerHeight * 0.6) { root.classList.add("entered"); start(); }
-      };
-      addEventListener("scroll", checkIn, { passive: true });
-    }
+    // no need to choose a language: scrolling down simply enters the site (laptop and phone alike)
+    var homeEl = document.getElementById("home");
+    var checkIn = function () {
+      if (root.classList.contains("entered")) return removeEventListener("scroll", checkIn);
+      if (homeEl.getBoundingClientRect().top < innerHeight * 0.6) { root.classList.add("entered"); start(); }
+    };
+    addEventListener("scroll", checkIn, { passive: true });
   }
+  syncDots();
 
   var rp = document.getElementById("reveal-path"), full = document.getElementById("w-img-full"), needle = document.getElementById("needle");
   if (!rp || !full) return;

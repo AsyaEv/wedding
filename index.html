@@ -20,11 +20,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IM+Fell+English+SC&family=Vollkorn:wght@400;500&family=Vollkorn+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=83">
-<script src="content.js?v=83"></script>
-<script>/* pick day/night before the page paints (main.js keeps it in sync) */
+<link rel="stylesheet" href="style.css?v=84">
+<script src="content.js?v=84"></script>
+<script>/* navy (night) unless the visitor chose day before; set before the page paints (main.js keeps it in sync) */
 (function(){var t=null;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");}catch(e){}
-var h=new Date().getHours();document.documentElement.setAttribute("data-theme",t||(h>=7&&h<19?"day":"night"));})();</script>
+document.documentElement.setAttribute("data-theme",t==="day"?"day":"night");})();</script>
 <noscript><style>#w-img-full{opacity:1 !important}</style></noscript>
 </head>
 <body>
@@ -35,6 +35,7 @@ var h=new Date().getHours();document.documentElement.setAttribute("data-theme",t
 </button>
 <nav class="lang-switch" aria-label="Language"></nav>
 <nav class="dots" aria-label="Pages">
+  <a href="#welcome" aria-label="Welcome"></a>
   <a href="#home" aria-label="Page 1"></a>
   <a href="#details" aria-label="Page 2"></a>
   <a href="#more" aria-label="Page 3"></a>
@@ -110,14 +111,12 @@ var h=new Date().getHours();document.documentElement.setAttribute("data-theme",t
       <figure class="piece stitch f-sprig-a"><img data-art="emb-botanical.webp" alt="Embroidered poppy, cornflower and pomegranate"></figure>
       <div class="soon">
         <p class="soon-title" data-field="soon"></p>
-        <div class="count" id="count" aria-live="off">
-          <span><b data-c="d">0</b><i data-u="0"></i></span><span><b data-c="h">0</b><i data-u="1"></i></span><span><b data-c="m">0</b><i data-u="2"></i></span><span><b data-c="s">0</b><i data-u="3"></i></span>
-        </div>
+        <div class="count" id="count" aria-live="off"><b data-c="d">0</b><i data-u="d"></i></div>
       </div>
     </div>
   </section>
 </main>
 
-<script src="main.js?v=83"></script>
+<script src="main.js?v=84"></script>
 </body>
 </html>

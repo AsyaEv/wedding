@@ -9,7 +9,7 @@
   if (params.has("yarn")) fx.crochetNames = params.get("yarn") !== "0";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("js");
-  var phone = window.matchMedia("(max-width: 720px)").matches;   // phones get their own scrolling and opening (Ana, round 66)
+  var phone = window.matchMedia("(max-width: 720px)").matches;   // phones open without the language gate (Ana, round 66)
 
   /* ---------- fill in the text from content.js ---------- */
   function set(field, html) {
@@ -158,21 +158,21 @@
      The pages are one long embroidered cloth; links and arrow keys glide along it slowly. */
   var gliding = 0;
   function topOf(el) { return el.getBoundingClientRect().top + scrollY; }   // page 0 sits above <main>, so offsetTop is not enough
-  function glideTo(y, fixed) {
+  function glideTo(y) {
     var from = scrollY, dist = y - from, t0 = null, id = ++gliding;
     root.style.scrollSnapType = "none";   // the magnet rests while a link or key glides the sheet
-    var dur = reduced ? 1 : fixed ? Math.max(350, fixed * Math.min(1, Math.abs(dist) / innerHeight + .3)) : Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
+    var dur = reduced ? 1 : Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
     function step(ts) {
       if (id !== gliding) return;
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur);
       var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       scrollTo(0, from + dist * e);
-      if (k < 1) requestAnimationFrame(step); else if (!phone) root.style.scrollSnapType = "";
+      if (k < 1) requestAnimationFrame(step); else root.style.scrollSnapType = "";
     }
     requestAnimationFrame(step);
   }
-  ["wheel", "touchstart", "mousedown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; if (!phone) root.style.scrollSnapType = ""; }, { passive: true }); });
+  ["wheel", "touchstart", "mousedown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; root.style.scrollSnapType = ""; }, { passive: true }); });
   function current() {
     var best = 0, d = 1e9;
     pages.forEach(function (p, i) { var q = Math.abs(p.getBoundingClientRect().top); if (q < d) { d = q; best = i; } });
@@ -244,45 +244,6 @@
     }
   }
 
-  /* ---------- phone: calm scrolling (Ana, round 66) ----------
-     The sheet follows the finger exactly, so one can move down slowly and look. On letting go it settles,
-     gently, on a whole page: the next one only if the finger travelled a good way (or flicked clearly),
-     otherwise back to the same page. One page at a time, never several. */
-  if (phone && !reduced) {
-    root.classList.add("calm");
-    var sheets = function () { return [].slice.call(document.querySelectorAll("#welcome, .page")).filter(function (p) { return p.offsetHeight; }); };
-    var nearest = function () {
-      var best = 0, d = 1e9;
-      sheets().forEach(function (p, i) { var q = Math.abs(p.getBoundingClientRect().top); if (q < d) { d = q; best = i; } });
-      return best;
-    };
-    var ty = null, y0 = 0, from = 0, moved = false, hist = [];
-    addEventListener("touchstart", function (e) {
-      if (e.touches.length !== 1) { ty = null; return; }
-      gliding++;                                   // a touch stops any glide where it is
-      ty = e.touches[0].clientY; y0 = scrollY; from = nearest(); moved = false; hist = [[e.timeStamp, ty]];
-    }, { passive: true });
-    addEventListener("touchmove", function (e) {
-      if (ty === null || e.touches.length !== 1) return;
-      var y = e.touches[0].clientY;
-      if (!moved && Math.abs(y - ty) < 6) return;  // a tap stays a tap
-      moved = true; e.preventDefault();
-      scrollTo(0, y0 + (ty - y));
-      hist.push([e.timeStamp, y]); if (hist.length > 6) hist.shift();
-    }, { passive: false });
-    addEventListener("touchend", function () {
-      if (ty === null || !moved) { ty = null; return; }
-      ty = null;
-      var list = sheets(), cur = list[from]; if (!cur) return;
-      var dy = scrollY - topOf(cur), a = hist[0], b = hist[hist.length - 1];
-      var v = b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0;   // px per ms, + = going down
-      var far = innerHeight * 0.22, step = 0;
-      if (dy > far || (v > 0.6 && dy > 40)) step = 1;
-      else if (dy < -far || (v < -0.6 && dy < -40)) step = -1;
-      var to = list[Math.max(0, Math.min(list.length - 1, from + step))];
-      glideTo(Math.min(topOf(to), document.documentElement.scrollHeight - innerHeight), 1100);
-    }, { passive: true });
-  }
   var rp = document.getElementById("reveal-path"), full = document.getElementById("w-img-full"), needle = document.getElementById("needle");
   if (!rp || !full) return;
   if (!fx.intro || reduced) { if (needle) needle.style.display = "none"; full.style.opacity = 1; return; }   // bouquet simply shown

@@ -559,11 +559,10 @@ html { scroll-snap-type: y mandatory; }
 }
 
 /* round 66 (Ana): the venue name is a link to its website, but looks exactly like the words around it */
-.venue-link, .venue-link:visited, .venue-link:hover { color: inherit; text-decoration: none; font: inherit; -webkit-tap-highlight-color: transparent; }
+.venue-link, .venue-link:visited { color: inherit; text-decoration: none; font: inherit; pointer-events: auto; cursor: pointer; }   /* the words around it ignore clicks, the link must not */
+.venue-link:hover { color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 
-/* round 66 (Ana), phone: main.js moves the sheet with the finger and settles it gently, so the browser's own magnet rests;
-   the small language switch stands in a column under the sun / moon, clear of the words */
-html.calm { scroll-snap-type: none !important; overscroll-behavior-y: none; }
+/* round 66 (Ana), phone: the small language switch stands in a column under the sun / moon, clear of the words */
 @media (max-width: 720px) {
   .lang-switch { top: 46px; right: 8px; width: 32px; height: auto; flex-direction: column; gap: 0; }
   .lang-switch button { font-size: 11px; padding: 5px 0; width: 32px; letter-spacing: .08em; }

@@ -35,7 +35,7 @@
     if (!texts[code]) code = texts[S.defaultLanguage] ? S.defaultLanguage : Object.keys(texts)[0];
     var T = texts[code] || {};
     root.setAttribute("lang", code);
-    set("date", T.date); set("place", T.place); set("street", T.street); set("tagline", T.tagline); set("weekday", T.weekday);
+    set("date", T.date); set("place", T.place); set("street", S.mapsLink && T.street ? '<a class="venue-link" href="' + S.mapsLink + '" target="_blank" rel="noopener">' + T.street + "</a>" : T.street); set("tagline", T.tagline); set("weekday", T.weekday);
     set("paragraphs", (T.paragraphs || []).map(function (t) { return "<p>" + t + "</p>"; }).join(""));
     set("soon", T.countdownTitle);
     document.querySelectorAll("[data-u]").forEach(function (el) { el.textContent = (T.units || [])[+el.getAttribute("data-u")] || ""; });
@@ -205,13 +205,11 @@
   function setTheme(t) {
     root.setAttribute("data-theme", t);
     // embroideries exist twice: sewn into navy paper (assets/img/) and into cream paper (assets/img/day/)
-    document.querySelectorAll("img, image").forEach(function (im) {
+    // the HTML names each one in data-art, so a visitor downloads only the copy they see
+    document.querySelectorAll("[data-art]").forEach(function (im) {
       var attr = im.tagName.toLowerCase() === "image" ? "href" : "src";
-      var src = im.getAttribute(attr) || "";
-      var mm = src.match(/^(.*assets\/img\/)(?:day\/)?((?:emb-|tree-|cornflower-)[^\/]+)$/);
-      if (!mm) return;
-      var want = mm[1] + (t === "day" ? "day/" : "") + mm[2];
-      if (want !== src) im.setAttribute(attr, want);
+      var want = "assets/img/" + (t === "day" ? "day/" : "") + (phone ? "m/" : "") + im.getAttribute("data-art");   // phones get the smaller copies (tools/make_phone_art.py)
+      if (im.getAttribute(attr) !== want) im.setAttribute(attr, want);
     });
     if (themeBtn) themeBtn.setAttribute("aria-label", t === "day" ? "Switch to the night version" : "Switch to the day version");
   }

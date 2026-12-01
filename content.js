@@ -63,7 +63,7 @@ window.SITE = {
       tagline: "",
       weekday: "Domenica",
       date: "13 giugno 2027",
-      place: "Bergamo (Italia)",
+      place: "Bergamo",
       street: "Via Donatelli 5, Trescore Balneario",
       paragraphs: [
         "Non vediamo l'ora di ritrovarci tutti insieme in Italia il prossimo giugno!",

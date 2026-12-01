@@ -355,7 +355,7 @@ html { scroll-snap-type: y proximity; }
   .p-canyon  { --x: 18;  --y: 196; --w: 264; }
   .f-sprig-a { --x: 50;  --y: -6;  --w: 200; --r: 0; }
   .soon { left: 0; width: 100%; top: calc(404 / 560 * 100%); }
-  .soon-title { font-size: 7cqw; } .count { gap: 3cqw; } .count b { font-size: 12cqw; } .count i { font-size: 3cqw; }
+  .soon-title { font-size: 7cqw; } .count { gap: 3cqw; } .count b { font-size: 12cqw; } .count i { font-size: 4.4cqw; letter-spacing: .1em; }
 
   .theme-toggle { width: 32px; height: 32px; top: 10px; right: 8px; }
   .lang-switch { top: 8px; right: 44px; height: 36px; } .lang-switch button { font-size: 12px; padding: 6px 5px; }

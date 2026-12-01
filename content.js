@@ -7,6 +7,7 @@ window.SITE = {
   names: { first: "Asya", joiner: "&", second: "Federico" },
   venue: "La Corte e il Sogno",
   venueLink: "https://www.acquaroli.it/location-matrimoni/la-corte-e-il-sogno",   // the venue name opens this page (looks like plain text); "" for no link
+  mapsLink: "https://www.google.com/maps/search/?api=1&query=La+Corte+e+il+Sogno%2C+Via+Donatelli+5%2C+Trescore+Balneario",   // the address opens Google Maps (looks like plain text); "" for no link
   page1Layout: "c",                 // first-page designs: "a", "b" or "c" (a without the bridge photo)
   page1Align: "center",   // design "a" only: "center" or "right" (words aligned by their right side)
 

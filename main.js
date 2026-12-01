@@ -78,21 +78,34 @@
     info.style.width = ir.width + "px";
     indent();
   }
-  // page 2: the letter never runs into the mountains; a longer language gets slightly smaller letters
+  // page 2: the letter never runs into the mountains; a longer language, or a wider / shorter screen, gets smaller letters.
+  // RANGE = how far down from the top of emb-range.webp the stitches begin, in 40 vertical strips (measured from the picture),
+  // so every line of the letter is checked against the real outline of the peaks below it.
+  var RANGE = [.412,.232,.228,.217,.344,.319,.316,.389,.484,.469,.407,.404,.367,.201,.065,.004,0,.039,.114,.192,.254,.401,.492,.529,.467,.399,.338,.261,.261,.321,.486,.559,.565,.623,.526,.495,.515,.421,.432,.545];
   function fitLetter() {
     var panel = document.querySelector(".text-panel"), mtn = document.querySelector(".p2-mtn img"); if (!panel || !mtn) return;
-    var last = panel.querySelector("p:last-child"); if (!last) return;
-    for (var f = 1; f >= 0.7; f -= 0.03) {
+    if (!panel.querySelector("p")) return;
+    for (var f = 1; f >= 0.6; f -= 0.02) {
       panel.style.setProperty("--fit", f.toFixed(2));
-      var m = mtn.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(last);
-      var limit = m.top + m.height * 0.17 - 14, pr = panel.getBoundingClientRect();
+      var m = mtn.getBoundingClientRect(), pr = panel.getBoundingClientRect(), ok = true;
       // on a phone the photo and the cornflower sit under the letter: it must end above them too
+      var limit = 1e9;
       [".p-dancing", ".p2-flower"].forEach(function (sel) {
         var el = document.querySelector(sel); if (!el || !el.offsetParent) return;
         var st = el.offsetParent.getBoundingClientRect(), left = st.left + el.offsetLeft;
         if (left < pr.right && left + el.offsetWidth > pr.left) limit = Math.min(limit, st.top + el.offsetTop - 10);
       });
-      if (r.getBoundingClientRect().bottom <= limit) break;
+      panel.querySelectorAll("p").forEach(function (p) {
+        var r = document.createRange(); r.selectNodeContents(p);
+        [].forEach.call(r.getClientRects(), function (q) {
+          if (q.bottom > limit) ok = false;
+          for (var i = 0; i < RANGE.length && ok; i++) {
+            var x0 = m.left + m.width * i / RANGE.length, x1 = m.left + m.width * (i + 1) / RANGE.length;
+            if (x1 > q.left && x0 < q.right && q.bottom > m.top + RANGE[i] * m.height - 18) ok = false;
+          }
+        });
+      });
+      if (ok) break;
     }
   }
   window.addEventListener("resize", fitLetter);
@@ -114,8 +127,8 @@
   var savedLang = null;
   try { savedLang = localStorage.getItem("lang"); } catch (e) {}
   var browserLang = (navigator.language || "").slice(0, 2).toLowerCase();
-  // a phone opens in English (content.js → defaultLanguage) unless the visitor has chosen before
-  setLang(params.get("lang") || savedLang || (phone ? S.defaultLanguage : (texts[browserLang] ? browserLang : S.defaultLanguage)));
+  // a phone always opens in English (content.js → defaultLanguage); a language chosen there lasts for that visit only (Ana)
+  setLang(params.get("lang") || (phone ? S.defaultLanguage : savedLang || (texts[browserLang] ? browserLang : S.defaultLanguage)));
 
   /* ---------- countdown to the wedding day (page 3) ---------- */
   var cEl = document.getElementById("count"), cTo = Date.parse(S.countdownTo || "");

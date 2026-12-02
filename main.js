@@ -183,44 +183,21 @@
      The pages are one long embroidered cloth; links and arrow keys glide along it slowly. */
   var gliding = 0;
   function topOf(el) { return el.getBoundingClientRect().top + scrollY; }   // page 0 sits above <main>, so offsetTop is not enough
-  var gliding_now = false;
-  // soft = a short settling glide (eases out only); otherwise an unhurried glide for links, dots and keys
-  function glideTo(y, soft, done) {
+  function glideTo(y) {
     var from = scrollY, dist = y - from, t0 = null, id = ++gliding;
-    var dur = reduced ? 1 : soft || Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
-    gliding_now = true;
-    function stop() { gliding_now = false; if (done) done(); }
+    root.style.scrollSnapType = "none";   // the magnet rests while a link or key glides the sheet
+    var dur = reduced ? 1 : Math.min(2200, 900 + Math.abs(dist) * 1.1);   // unhurried, but not slow (Ana)
     function step(ts) {
-      if (id !== gliding) { stop(); settleSoon(); return; }   // a hand took over; it may still come to rest near a page
+      if (id !== gliding) return;
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur);
-      var e = soft ? 1 - Math.pow(1 - k, 3) : k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       scrollTo(0, from + dist * e);
-      if (k < 1) requestAnimationFrame(step); else stop();
+      if (k < 1) requestAnimationFrame(step); else root.style.scrollSnapType = "";
     }
     requestAnimationFrame(step);
   }
-  // any hand on the wheel, trackpad, screen or keys stops a glide at once
-  var touching = false;
-  ["wheel", "touchstart", "mousedown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; root.style.scrollSnapType = ""; }, { passive: true }); });
-  addEventListener("touchstart", function () { touching = true; }, { passive: true });
-  addEventListener("touchend", function () { touching = false; settleSoon(); }, { passive: true });
-  addEventListener("touchcancel", function () { touching = false; }, { passive: true });
-
-  /* ---------- a soft magnet (Ana, round 69) ----------
-     Scrolling is free: one can stop between two pages, or run through several in one gesture. Only when the sheet comes to
-     rest close to a page (within 12% of the screen height) does it glide, briefly and gently, onto that page. */
-  var NEAR = 0.12, settleTimer = 0, autoGlide = false;
-  function settleSoon() { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 160); }
-  function settle() {
-    if (touching || autoGlide || reduced) return;
-    var best = null, d = 1e9;
-    sheets().forEach(function (p) { var q = restOf(p) - scrollY; if (Math.abs(q) < Math.abs(d)) { d = q; best = p; } });
-    if (!best || Math.abs(d) < 2 || Math.abs(d) > innerHeight * NEAR) return;
-    autoGlide = true;
-    glideTo(scrollY + d, Math.min(520, 280 + Math.abs(d) * 1.6), function () { autoGlide = false; });
-  }
-  addEventListener("scroll", function () { if (!autoGlide && !gliding_now) settleSoon(); }, { passive: true });
+  ["wheel", "touchstart", "mousedown"].forEach(function (ev) { addEventListener(ev, function () { gliding++; root.style.scrollSnapType = ""; }, { passive: true }); });
   function current() {
     var best = 0, d = 1e9;
     sheets().forEach(function (p, i) { var q = Math.abs(p.getBoundingClientRect().top); if (q < d) { d = q; best = i; } });

@@ -569,9 +569,6 @@ html { scroll-snap-type: y mandatory; }
 }
 
 /* ---------- round 69 (Ana) ---------- */
-/* scrolling is free; main.js adds a soft magnet near each page, so the browser's own snapping is off */
-html, html.calm { scroll-snap-type: none !important; }
-.page, #welcome { scroll-snap-stop: normal; }
 
 /* page 3: only the days are counted. One large number, its word under it in small capitals, centred under the sentence */
 .count { display: grid; justify-items: center; gap: 0; }

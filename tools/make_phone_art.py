@@ -13,6 +13,7 @@ SIZES = {   # name: (max width, max height) on a phone, in image pixels
     "tree-mid.webp": (None, 1900),
     "tree-left.webp": (None, 1150),
     "cornflower-long.webp": (None, 800),
+    "cornflower-p2.webp": (None, 800),
     "emb-botanical.webp": (1200, None),
     "emb-stems.webp": (1200, None),
 }

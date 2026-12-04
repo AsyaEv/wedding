@@ -264,7 +264,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 /* the mountain range starts at the very left edge of the screen and runs on under the photo */
 .p2-mtn { --z: 3; left: calc(50cqw - 50vw); width: min(calc(50vw - 50cqw + 96cqw), 140cqw); top: auto; bottom: calc(-40 / 330 * 100%); }
 /* one long cornflower grows up along the dancing photo and into the picture */
-.p2-flower { --x: 330; --y: 30; --w: 82; --z: 6; --r: 16; }
+.p2-flower { --x: 305; --y: 30; --w: 97; --z: 6; --r: 0; }
 
 /* --- some plain paper between the pages; only a page's own embroidery may run into it --- */
 .page + .page { margin-top: 0; }
@@ -350,7 +350,7 @@ html { scroll-snap-type: y proximity; }
   :root[lang="ru"] .text-panel p { font-size: 3.8cqw; }
   .p-dancing { --x: 186; --y: 352; --w: 96; }
   .p2-mtn    { width: calc(50vw - 50cqw + 118cqw); bottom: calc(-30 / 560 * 100%); }
-  .p2-flower { --x: 132; --y: 336; --w: 70; }
+  .p2-flower { --x: 118; --y: 336; --w: 83; }
 
   .p-canyon  { --x: 18;  --y: 196; --w: 264; }
   .f-sprig-a { --x: 50;  --y: -6;  --w: 200; --r: 0; }
@@ -461,7 +461,7 @@ body, body * { font-style: normal !important; }
 @media (max-width: 720px) {
   .frame { top: calc(10 / 560 * 100%); }
   .p-dancing { --x: 176; --y: 318; --w: 112; }
-  .p2-flower { --x: 118; --y: 302; --w: 74; }
+  .p2-flower { --x: 104; --y: 302; --w: 88; }
 }
 
 /* phone, page 1 (round 59, Ana): no names here either (they are on the opening screen); the words move up and the photo grows */
@@ -484,7 +484,7 @@ body, body * { font-style: normal !important; }
   .stage--home .info { top: calc((50px - var(--gap)) / 2 + 67 / 560 * 100%); }   /* midway between the top of the screen and the photo */
   .frame { top: calc(54px - var(--gap)); }
   .p-dancing { --x: 150; --y: 250; --w: 142; }
-  .p2-flower { --x: 92; --y: 234; --w: 84; }
+  .p2-flower { --x: 69; --y: 234; --w: 100; }
 }
 
 /* round 61 (Ana): everything moves quicker */
@@ -505,7 +505,7 @@ body, body * { font-style: normal !important; }
 
   .p-dancing img { aspect-ratio: 570 / 884; object-fit: cover; object-position: top; }
   .p-dancing { --x: 104; --y: 262; --w: 186; }
-  .p2-flower { --x: 46; --y: 246; --w: 84; }
+  .p2-flower { --x: 23; --y: 246; --w: 100; }
 
   .p-canyon  { --x: 18; --y: 8; --w: 264; }
   .soon { top: calc(226 / 560 * 100%); }
@@ -555,7 +555,7 @@ html { scroll-snap-type: y mandatory; }
 }
 @media (max-width: 720px) and (max-height: 700px) {   /* short phones: a smaller photo leaves the letter readable */
   .p-dancing { --x: 126; --y: 300; --w: 164; }
-  .p2-flower { --x: 68; --y: 284; --w: 84; }
+  .p2-flower { --x: 45; --y: 284; --w: 100; }
 }
 
 /* round 66 (Ana): the venue name is a link to its website, but looks exactly like the words around it */
